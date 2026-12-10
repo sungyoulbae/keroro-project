@@ -22,19 +22,22 @@ export const TEST_ACCOUNTS: TestAccount[] = [
   }),
 ];
 
-// 목록을 여는 비밀번호(사용자 결정). 개발 서버에서만 쓰이므로 코드에 둔다.
+// 목록을 여는 비밀번호(사용자 결정).
 const GATE_PASSWORD = "1234qwer";
 
-/** 로컬 개발 서버(next dev)에서만 켠다. 배포된 사이트에는 나타나지 않는다. */
+/**
+ * 로컬 개발 서버(next dev)에서는 항상 켠다.
+ * 배포된 사이트에서는 환경 변수 ENABLE_TEST_LOGIN=true를 넣었을 때만 켠다.
+ */
 export function testLoginEnabled(): boolean {
-  return process.env.NODE_ENV === "development";
+  return process.env.NODE_ENV === "development" || process.env.ENABLE_TEST_LOGIN === "true";
 }
 
 export function isGateOpen(input: string): boolean {
   return input === GATE_PASSWORD;
 }
 
-/** 테스트 계정들의 공통 비밀번호. 공개 저장소라 코드에 두지 않고 .env.local에서 읽는다. */
+/** 테스트 계정들의 공통 비밀번호. 공개 저장소라 코드에 두지 않고 환경 변수(.env.local 또는 Vercel)에서 읽는다. */
 export function testAccountPassword(): string | null {
   return process.env.TEST_ACCOUNT_PASSWORD || null;
 }

@@ -25,7 +25,7 @@ export function TestLoginPanel() {
     <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>테스트 계정</CardTitle>
-        <CardDescription>개발 서버에서만 보입니다. 계정을 누르면 그 계정으로 로그인합니다.</CardDescription>
+        <CardDescription>테스트용 계정입니다. 계정을 누르면 그 계정으로 로그인합니다.</CardDescription>
       </CardHeader>
       <CardContent>
         {opened ? (
