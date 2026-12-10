@@ -42,7 +42,10 @@ export async function listPlayers(): Promise<Player[]> {
   return (data ?? []).map((p) => ({ id: p.id, displayName: p.display_name }));
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function getTournament(id: string): Promise<TournamentDetail | null> {
+  if (!UUID_RE.test(id)) return null;
   const supabase = await createClient();
   const [tournamentRes, teamsRes, matchesRes] = await Promise.all([
     supabase
