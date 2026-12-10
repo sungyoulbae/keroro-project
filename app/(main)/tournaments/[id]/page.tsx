@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { GroupingPanel } from "@/app/(main)/tournaments/[id]/grouping";
 import { KnockoutSetup } from "@/app/(main)/tournaments/[id]/knockout-setup";
+import { KnockoutBracket } from "@/app/(main)/tournaments/[id]/knockout-bracket";
 import { MatchRow } from "@/app/(main)/tournaments/[id]/match-row";
 import { CancelTeamButton, RegisterForm } from "@/app/(main)/tournaments/[id]/registration";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -25,10 +26,8 @@ import {
   canSubmitResult,
   champion,
   isInMatch,
-  knockoutRoundCount,
   knockoutTeamIds,
   playerIdsOf,
-  roundLabel,
   teamName,
 } from "@/lib/tournament/view";
 
@@ -69,7 +68,7 @@ export default async function TournamentPage({ params }: PageProps<"/tournaments
       ) : (
         <>
           {tournament.stage === "knockout" && (
-            <KnockoutSection tournament={tournament} me={me} isAdmin={isAdmin} names={names} />
+            <KnockoutSection tournament={tournament} me={me} isAdmin={isAdmin} />
           )}
           <GroupSection tournament={tournament} me={me} isAdmin={isAdmin} names={names} />
         </>
@@ -275,29 +274,17 @@ function KnockoutSection({
   tournament,
   me,
   isAdmin,
-  names,
 }: {
   tournament: TournamentDetail;
   me: Player;
   isAdmin: boolean;
-  names: Record<string, string>;
 }) {
-  const total = knockoutRoundCount(tournament.matches);
-  const rounds = Array.from({ length: total }, (_, i) => i + 1);
-
   return (
-    <Section title="본선" description="이긴 팀이 다음 라운드로 올라갑니다.">
-      <div className="grid gap-6 md:grid-flow-col md:auto-cols-fr">
-        {rounds.map((round) => (
-          <div key={round} className="flex flex-col gap-2">
-            <h3 className="font-medium">{roundLabel(round, total)}</h3>
-            {tournament.matches
-              .filter((m) => m.stage === "knockout" && m.round === round)
-              .sort((a, b) => a.position - b.position)
-              .map((m) => renderMatch(m, tournament, me, isAdmin, names))}
-          </div>
-        ))}
-      </div>
+    <Section
+      title="본선"
+      description="이긴 팀은 위 라운드로 올라가고 파란색으로 표시합니다. 우승 팀이 올라온 길도 파란색입니다. 화면이 좁으면 대진표를 옆으로 밀어 볼 수 있습니다."
+    >
+      <KnockoutBracket tournament={tournament} meId={me.id} isAdmin={isAdmin} />
     </Section>
   );
 }
