@@ -26,6 +26,7 @@ import {
   champion,
   isInMatch,
   knockoutRoundCount,
+  knockoutTeamIds,
   playerIdsOf,
   roundLabel,
   teamName,
@@ -193,6 +194,8 @@ function GroupSection({
     ),
   }));
   const remaining = groupMatches.filter((m) => m.score1 === null).length;
+  const qualified = knockoutTeamIds(tournament.matches);
+  const hasKnockout = qualified.size > 0;
 
   return (
     <>
@@ -210,7 +213,10 @@ function GroupSection({
 
       <Section
         title="예선 리그"
-        description="순위는 승수, 득실차, 두 팀만 같을 때는 맞대결 승자 순입니다. 결과는 그 경기에 나선 플레이어가 입력합니다."
+        description={
+          "순위는 승수, 득실차, 두 팀만 같을 때는 맞대결 승자 순입니다. 결과는 그 경기에 나선 플레이어가 입력합니다." +
+          (hasKnockout ? " 본선에 진출한 팀은 파란색, 탈락한 팀은 흐린 색으로 표시합니다." : "")
+        }
       >
         <div className="grid gap-8 lg:grid-cols-2">
           {standings.map(({ groupNo, rows }) => (
@@ -229,10 +235,19 @@ function GroupSection({
                 <TableBody>
                   {rows.map((r) => {
                     const mine = playerIdsOf(tournament.teams.find((t) => t.id === r.teamId)).includes(me.id);
+                    const advanced = hasKnockout ? qualified.has(r.teamId) : undefined;
                     return (
-                      <TableRow key={r.teamId} data-state={mine ? "selected" : undefined}>
+                      <TableRow
+                        key={r.teamId}
+                        data-state={mine ? "selected" : undefined}
+                        data-advanced={advanced}
+                        className="data-[advanced=true]:text-primary data-[advanced=false]:text-muted-foreground"
+                      >
                         <TableCell>{r.rank}</TableCell>
-                        <TableCell className={mine ? "font-semibold" : undefined}>{names[r.teamId]}</TableCell>
+                        <TableCell className={mine || advanced ? "font-semibold" : undefined}>
+                          {names[r.teamId]}
+                          {advanced && <span className="sr-only"> (본선 진출)</span>}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">{r.wins}</TableCell>
                         <TableCell className="text-right tabular-nums">{r.losses}</TableCell>
                         <TableCell className="text-right tabular-nums">

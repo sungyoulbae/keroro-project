@@ -62,3 +62,14 @@ export function champion(matches: readonly Match[]): string | null {
 export function teamName(team: Team | undefined): string {
   return team ? `${team.player1.displayName} · ${team.player2.displayName}` : "";
 }
+
+/** 본선 첫 라운드에 들어간 팀, 곧 예선을 통과한 팀. 본선이 없으면 비어 있다. */
+export function knockoutTeamIds(matches: readonly Match[]): Set<string> {
+  const ids = new Set<string>();
+  for (const match of matches) {
+    if (match.stage !== "knockout" || match.round !== 1) continue;
+    if (match.team1Id) ids.add(match.team1Id);
+    if (match.team2Id) ids.add(match.team2Id);
+  }
+  return ids;
+}

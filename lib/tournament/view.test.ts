@@ -5,6 +5,7 @@ import {
   canAdminEditResult,
   canSubmitResult,
   champion,
+  knockoutTeamIds,
   roundLabel,
 } from "@/lib/tournament/view";
 
@@ -81,5 +82,21 @@ describe("우승 팀", () => {
     expect(champion([semi, final])).toBe("t2");
     expect(champion([semi, { ...final, score1: null, score2: null }])).toBeNull();
     expect(champion([])).toBeNull();
+  });
+});
+
+describe("knockoutTeamIds", () => {
+  test("본선 첫 라운드에 들어간 팀만 진출 팀으로 본다", () => {
+    const matches = [
+      m({ stage: "group", groupNo: 1, team1Id: "t1", team2Id: "t9" }),
+      m({ id: "k1", round: 1, position: 0, team1Id: "t1", team2Id: "t2" }),
+      m({ id: "k2", round: 1, position: 1, team1Id: "t3", team2Id: null, isBye: true }),
+      m({ id: "k3", round: 2, position: 0, team1Id: "t3", team2Id: null }),
+    ];
+    expect([...knockoutTeamIds(matches)].sort()).toEqual(["t1", "t2", "t3"]);
+  });
+
+  test("본선이 없으면 비어 있다", () => {
+    expect(knockoutTeamIds([m({ stage: "group", groupNo: 1 })]).size).toBe(0);
   });
 });

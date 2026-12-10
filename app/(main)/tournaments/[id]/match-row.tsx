@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { initialActionState } from "@/lib/actions/result";
+import { cn } from "@/lib/utils";
 import type { Match } from "@/lib/tournament/types";
 
 type Props = {
@@ -43,11 +44,15 @@ export function MatchRow({
   const winner1 = hasScore && match.score1! > match.score2!;
   const winner2 = hasScore && match.score2! > match.score1!;
   const showForm = canSubmit || (canAdminEdit && editing);
+  // 본선은 이긴 팀을 색으로, 진 팀을 흐리게 구분한다. 예선은 굵기만 바꾼다.
+  const colorWinner = match.stage === "knockout" && hasScore;
+  const teamClass = (won: boolean) =>
+    cn(won && "font-semibold", colorWinner && (won ? "text-primary" : "text-muted-foreground"));
 
   if (match.isBye) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm">
-        <span className="font-medium">{team1Name}</span>
+        <span className="font-semibold text-primary">{team1Name}</span>
         <Badge variant="outline">부전승</Badge>
       </div>
     );
@@ -60,12 +65,16 @@ export function MatchRow({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="grid flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <span className={winner1 ? "font-semibold" : undefined}>{team1Name || "미정"}</span>
-          <span className="tabular-nums font-semibold">
+          <span className={teamClass(winner1)}>
+            {team1Name || "미정"}
+            {winner1 && <span className="sr-only"> (승)</span>}
+          </span>
+          <span className="tabular-nums font-semibold text-foreground">
             {hasScore ? `${match.score1} : ${match.score2}` : "vs"}
           </span>
-          <span className={winner2 ? "text-right font-semibold" : "text-right"}>
+          <span className={cn("text-right", teamClass(winner2))}>
             {team2Name || "미정"}
+            {winner2 && <span className="sr-only"> (승)</span>}
           </span>
         </div>
         <div className="flex items-center gap-2">
