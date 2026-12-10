@@ -5,6 +5,7 @@ import {
   canAdminEditResult,
   canSubmitResult,
   champion,
+  scheduleStatus,
   knockoutTeamIds,
   roundLabel,
 } from "@/lib/tournament/view";
@@ -98,5 +99,14 @@ describe("knockoutTeamIds", () => {
 
   test("본선이 없으면 비어 있다", () => {
     expect(knockoutTeamIds([m({ stage: "group", groupNo: 1 })]).size).toBe(0);
+  });
+});
+
+describe("scheduleStatus", () => {
+  test("신청 중이면 모집 중, 우승 팀이 정해지면 종료, 그 사이는 진행 중이다", () => {
+    expect(scheduleStatus("registration", false).label).toBe("모집 중");
+    expect(scheduleStatus("group_stage", false).label).toBe("진행 중");
+    expect(scheduleStatus("knockout", false).label).toBe("진행 중");
+    expect(scheduleStatus("knockout", true).label).toBe("종료");
   });
 });

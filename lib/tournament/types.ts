@@ -32,12 +32,3 @@ export type TournamentDetail = {
   teams: Team[];
   matches: Match[];
 };
-
-export type TournamentSummary = {
-  id: string;
-  name: string;
-  heldOn: string;
-  stage: TournamentStage;
-  adminName: string;
-  teamCount: number;
-};

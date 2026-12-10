@@ -73,3 +73,13 @@ export function knockoutTeamIds(matches: readonly Match[]): Set<string> {
   }
   return ids;
 }
+
+/** 월 일정 목록에 붙이는 대회 상태. 신청 중이면 모집 중, 우승 팀이 정해지면 종료다. */
+export function scheduleStatus(
+  stage: TournamentStage,
+  hasChampion: boolean
+): { label: "모집 중" | "진행 중" | "종료"; variant: "default" | "secondary" | "outline" } {
+  if (stage === "registration") return { label: "모집 중", variant: "default" };
+  if (hasChampion) return { label: "종료", variant: "outline" };
+  return { label: "진행 중", variant: "secondary" };
+}

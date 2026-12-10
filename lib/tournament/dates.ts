@@ -33,3 +33,27 @@ export function formatKoreanDate(value: string): string {
   const weekday = ["일", "월", "화", "수", "목", "금", "토"][toLocalDate(value).getDay()];
   return `${y}년 ${m}월 ${d}일 (${weekday})`;
 }
+
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** 달은 YYYY-MM 문자열로 다룬다. */
+export function isMonthString(value: unknown): value is string {
+  return typeof value === "string" && MONTH_RE.test(value);
+}
+
+export function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+
+/** 그 달의 첫날과 마지막 날(YYYY-MM-DD) */
+export function monthRange(month: string): [string, string] {
+  const [y, m] = month.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  return [`${month}-01`, `${month}-${String(lastDay).padStart(2, "0")}`];
+}
+
+export function formatShortDate(value: string): string {
+  const [, m, d] = value.split("-").map(Number);
+  const weekday = ["일", "월", "화", "수", "목", "금", "토"][toLocalDate(value).getDay()];
+  return `${m}월 ${d}일 (${weekday})`;
+}
