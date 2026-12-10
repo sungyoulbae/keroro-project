@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { GroupingPanel } from "@/app/(main)/tournaments/[id]/grouping";
@@ -15,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { requirePlayer, type Player } from "@/lib/auth";
+import { getPlayer, type Player } from "@/lib/auth";
 import { formatKoreanDate } from "@/lib/tournament/dates";
 import { STAGE_LABEL } from "@/lib/tournament/labels";
 import { getTournament, listPlayers } from "@/lib/tournament/queries";
@@ -33,7 +34,9 @@ import {
 
 export default async function TournamentPage({ params }: PageProps<"/tournaments/[id]">) {
   const { id } = await params;
-  const me = await requirePlayer();
+  // 로그인하지 않은 방문자도 볼 수 있다. 방문자는 빈 id로 다뤄 내 경기·관리 기능이 모두 꺼진다.
+  const player = await getPlayer();
+  const me: Player = player ?? { id: "", displayName: "" };
   const tournament = await getTournament(id);
   if (!tournament) notFound();
 
@@ -64,7 +67,7 @@ export default async function TournamentPage({ params }: PageProps<"/tournaments
       )}
 
       {tournament.stage === "registration" ? (
-        <RegistrationSection tournament={tournament} me={me} isAdmin={isAdmin} />
+        <RegistrationSection tournament={tournament} me={player} isAdmin={isAdmin} />
       ) : (
         <>
           {tournament.stage === "knockout" && (
@@ -95,14 +98,13 @@ async function RegistrationSection({
   isAdmin,
 }: {
   tournament: TournamentDetail;
-  me: Player;
+  me: Player | null;
   isAdmin: boolean;
 }) {
   const registered = new Set(tournament.teams.flatMap(playerIdsOf));
-  const myTeam = tournament.teams.find((t) => playerIdsOf(t).includes(me.id));
-  const candidates = myTeam
-    ? []
-    : (await listPlayers()).filter((p) => p.id !== me.id && !registered.has(p.id));
+  const myTeam = me ? tournament.teams.find((t) => playerIdsOf(t).includes(me.id)) : undefined;
+  const candidates =
+    !me || myTeam ? [] : (await listPlayers()).filter((p) => p.id !== me.id && !registered.has(p.id));
 
   return (
     <>
@@ -110,7 +112,14 @@ async function RegistrationSection({
         title="참가 신청"
         description="가입한 플레이어 한 명을 파트너로 골라 2인 팀으로 신청합니다. 조편성이 확정되면 신청이 마감됩니다."
       >
-        {myTeam ? (
+        {!me ? (
+          <p className="text-sm text-muted-foreground">
+            <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
+              로그인
+            </Link>
+            하면 참가 신청을 할 수 있습니다.
+          </p>
+        ) : myTeam ? (
           <p className="text-sm">
             <span className="font-medium">{teamName(myTeam)}</span> 팀으로 신청했습니다.
           </p>

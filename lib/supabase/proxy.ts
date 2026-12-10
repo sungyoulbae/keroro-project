@@ -1,11 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isPublicPath } from "@/lib/access";
 import { supabaseEnv } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/signup"];
+// 로그인하지 않았을 때만 쓰는 화면. 로그인한 사람은 메인 화면으로 보낸다.
+const AUTH_PATHS = ["/login", "/signup"];
 
-// 요청마다 Supabase 세션을 갱신하고, 로그인하지 않은 요청은 로그인 화면으로 보낸다.
+// 요청마다 Supabase 세션을 갱신하고, 로그인이 필요한 화면에 로그인하지 않고 오면 로그인 화면으로 보낸다.
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
   const { url, publishableKey } = supabaseEnv();
@@ -34,12 +36,12 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const isAuthPage = AUTH_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
-  if (!signedIn && !isPublic) {
+  if (!signedIn && !isAuthPage && !isPublicPath(path)) {
     return withSessionCookies(supabaseResponse, redirectTo(request, "/login"));
   }
-  if (signedIn && isPublic) {
+  if (signedIn && isAuthPage) {
     return withSessionCookies(supabaseResponse, redirectTo(request, "/"));
   }
   return supabaseResponse;

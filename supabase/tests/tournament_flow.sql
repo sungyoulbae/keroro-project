@@ -180,8 +180,14 @@ select pg_temp.expect_error('본선이 시작되면 예선 결과를 고칠 수 
 reset role;
 select set_config('request.jwt.claims', '', true);
 set local role anon;
-select pg_temp.expect_error('로그인하지 않으면 대회를 볼 수 없다',
-  'select count(*) from public.tournaments', 'permission denied');
+insert into _log (label, ok, detail)
+select '로그인하지 않아도 대회와 경기를 볼 수 있다',
+  (select count(*) from public.tournaments) > 0 and (select count(*) from public.matches) > 0, null;
+select pg_temp.expect_error('로그인하지 않으면 대회에 직접 쓸 수 없다',
+  $q$insert into public.tournaments (name, held_on, admin_id)
+     values ('x', '2026-12-20', '00000000-0000-0000-0000-00000000000a')$q$, 'permission denied');
+select pg_temp.expect_error('로그인하지 않으면 클럽은 볼 수 없다',
+  'select count(*) from public.clubs', 'permission denied');
 select pg_temp.expect_error('로그인하지 않으면 함수를 부를 수 없다',
   $q$select public.create_tournament('x', '2026-12-20')$q$, 'permission denied');
 

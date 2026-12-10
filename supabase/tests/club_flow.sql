@@ -35,20 +35,20 @@ end $$;
 
 -- 클럽 만들기 ------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
-insert into _ids values ('club', public.create_club('수원', '  케로로 '));
+insert into _ids values ('club', public.create_club('가평', '  검증클럽 '));
 insert into _log (label, ok, detail)
 select '클럽 이름은 시·군_이름_Club으로 만들어지고 만든 사람이 운영자이자 회원이다',
-  c.name = '수원_케로로_Club' and c.operator_id = '00000000-0000-0000-0000-0000000000a1'
+  c.name = '가평_검증클럽_Club' and c.operator_id = '00000000-0000-0000-0000-0000000000a1'
   and exists (select 1 from public.club_members m where m.club_id = c.id and m.player_id = c.operator_id),
   c.name
 from public.clubs c where c.id = (select v from _ids where k = 'club');
 
 select pg_temp.expect_error('운영 중인 클럽이 있으면 새 클럽을 만들 수 없다',
-  $q$select public.create_club('성남', '두번째')$q$, '이미 운영 중인 클럽');
+  $q$select public.create_club('연천', '검증두번째')$q$, '이미 운영 중인 클럽');
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1');
 select pg_temp.expect_error('같은 이름의 클럽은 만들 수 없다',
-  $q$select public.create_club('수원', '케로로')$q$, '같은 이름의 클럽');
+  $q$select public.create_club('가평', '검증클럽')$q$, '같은 이름의 클럽');
 select pg_temp.expect_error('경기도 시·군이 아니면 거절된다',
   $q$select public.create_club('서울', '케로로')$q$, '경기도 시·군');
 select pg_temp.expect_error('클럽 이름에 밑줄을 쓸 수 없다',
@@ -128,7 +128,7 @@ select public.respond_join_request((select v from _ids where k = 'club'), '00000
 -- 운영자 넘기기 ----------------------------------------------------------------
 -- 비는 자기 클럽을 따로 운영한다. 여러 클럽에 동시에 속할 수 있다.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1');
-insert into _ids values ('club2', public.create_club('성남', '두번째'));
+insert into _ids values ('club2', public.create_club('연천', '검증두번째'));
 insert into _log (label, ok, detail)
 select '한 플레이어는 여러 클럽에 속할 수 있다',
   (select count(*) from public.club_members where player_id = '00000000-0000-0000-0000-0000000000b1') = 2, null;
@@ -141,7 +141,7 @@ select pg_temp.expect_error('운영자가 아니면 운영자를 넘길 수 없�
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
 select pg_temp.expect_error('다른 클럽을 운영 중인 회원에게는 넘길 수 없다',
   format('select public.transfer_operator(%L, %L)', (select v from _ids where k = 'club'),
-    '00000000-0000-0000-0000-0000000000b1'), '이미 성남_두번째_Club을 운영');
+    '00000000-0000-0000-0000-0000000000b1'), '이미 연천_검증두번째_Club을 운영');
 select pg_temp.expect_error('회원이 아닌 사람에게는 넘길 수 없다',
   format('select public.transfer_operator(%L, %L)', (select v from _ids where k = 'club'),
     '00000000-0000-0000-0000-0000000000e1'), '이 클럽의 회원에게만');
@@ -158,7 +158,7 @@ select pg_temp.expect_error('넘긴 뒤에는 운영자 기능을 쓸 수 없다
   format('select public.remove_member(%L, %L)', (select v from _ids where k = 'club'),
     '00000000-0000-0000-0000-0000000000b1'), '클럽 운영자만');
 
-insert into _ids values ('club3', public.create_club('용인', '새클럽'));
+insert into _ids values ('club3', public.create_club('과천', '검증새클럽'));
 insert into _log (label, ok, detail)
 select '운영자를 넘겨 운영 중인 클럽이 없으면 새 클럽을 만들 수 있다',
   (select operator_id from public.clubs where id = (select v from _ids where k = 'club3')) = '00000000-0000-0000-0000-0000000000a1',
