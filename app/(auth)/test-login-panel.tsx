@@ -9,13 +9,13 @@ import {
 } from "@/app/(auth)/test-login-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 const initialReveal: RevealState = { error: null, gate: null, accounts: [] };
 
 /** 개발용: 목록 비밀번호를 넣으면 테스트 계정 목록이 열리고, 누르면 그 계정으로 로그인한다. */
-export function TestLoginPanel() {
+export function TestLoginPanel({ gateHint }: { gateHint: string }) {
   const [asking, setAsking] = useState(false);
   const [reveal, revealAction, revealing] = useActionState(revealTestAccounts, initialReveal);
   const [login, loginAction, signingIn] = useActionState(signInAsTestAccount, { error: null });
@@ -60,6 +60,7 @@ export function TestLoginPanel() {
                   {revealing ? "확인 중…" : "열기"}
                 </Button>
               </div>
+              <FieldDescription>목록 비밀번호는 {gateHint} 입니다.</FieldDescription>
             </Field>
             {reveal.error && <FieldError>{reveal.error}</FieldError>}
           </form>

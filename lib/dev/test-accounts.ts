@@ -22,8 +22,8 @@ export const TEST_ACCOUNTS: TestAccount[] = [
   }),
 ];
 
-// 목록을 여는 비밀번호(사용자 결정).
-const GATE_PASSWORD = "1234qwer";
+// 목록을 여는 비밀번호(사용자 결정). 잊지 않도록 패널에 안내 문구로도 보여 준다.
+export const GATE_PASSWORD = "1234qwer";
 
 /**
  * 로컬 개발 서버(next dev)에서는 항상 켠다.
